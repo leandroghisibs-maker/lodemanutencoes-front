@@ -85,9 +85,13 @@ onMounted(carregar)
 </script>
 
 <template>
+  <header class="cabecalho">
+    <h1>Lode Manutenções</h1>
+  </header>
+
   <main class="container">
     <div class="topo">
-      <h1>Lode Manutenções</h1>
+      <h2>Equipamentos</h2>
       <button class="novo" @click="abrirNovo">+ Novo equipamento</button>
     </div>
 
@@ -120,6 +124,18 @@ onMounted(carregar)
 </template>
 
 <style scoped>
+.cabecalho {
+  background: #820ad1;
+  color: #fff;
+  padding: 18px 16px;
+}
+
+.cabecalho h1 {
+  max-width: 968px;
+  margin: 0 auto;
+  font-size: 24px;
+}
+
 .container {
   max-width: 1000px;
   margin: 0 auto;
@@ -133,7 +149,7 @@ onMounted(carregar)
   margin-bottom: 16px;
 }
 
-.topo h1 {
+.topo h2 {
   margin: 0;
 }
 
