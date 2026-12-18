@@ -18,3 +18,19 @@ async function tratarResposta(resposta) {
 export function listarEquipamentos() {
   return fetch(API_URL).then(tratarResposta)
 }
+
+export function criarEquipamento(dados) {
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados)
+  }).then(tratarResposta)
+}
+
+export function atualizarEquipamento(id, dados) {
+  return fetch(`${API_URL}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados)
+  }).then(tratarResposta)
+}

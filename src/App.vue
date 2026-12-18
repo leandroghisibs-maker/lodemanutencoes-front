@@ -1,11 +1,16 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { listarEquipamentos } from './services/api'
+import { listarEquipamentos, criarEquipamento, atualizarEquipamento } from './services/api'
 import EquipamentoCard from './components/EquipamentoCard.vue'
+import EquipamentoForm from './components/EquipamentoForm.vue'
 
 const equipamentos = ref([])
 const busca = ref('')
 const erro = ref('')
+
+const mostrarForm = ref(false)
+const equipamentoEditando = ref(null)
+const erroForm = ref('')
 
 const equipamentosFiltrados = computed(() => {
   const termo = busca.value.trim().toLowerCase()
@@ -21,12 +26,55 @@ async function carregar() {
   }
 }
 
+function abrirNovo() {
+  equipamentoEditando.value = null
+  erroForm.value = ''
+  mostrarForm.value = true
+}
+
+function abrirEdicao(equipamento) {
+  equipamentoEditando.value = equipamento
+  erroForm.value = ''
+  mostrarForm.value = true
+}
+
+function fecharForm() {
+  mostrarForm.value = false
+  equipamentoEditando.value = null
+}
+
+async function salvar(dados) {
+  try {
+    if (equipamentoEditando.value) {
+      await atualizarEquipamento(equipamentoEditando.value.id, dados)
+    } else {
+      await criarEquipamento(dados)
+    }
+    fecharForm()
+    await carregar()
+  } catch (e) {
+    erroForm.value = e.message
+  }
+}
+
 onMounted(carregar)
 </script>
 
 <template>
   <main class="container">
-    <h1>Lode Manutenções</h1>
+    <div class="topo">
+      <h1>Lode Manutenções</h1>
+      <button class="novo" @click="abrirNovo">+ Novo equipamento</button>
+    </div>
+
+    <EquipamentoForm
+      v-if="mostrarForm"
+      :key="equipamentoEditando ? equipamentoEditando.id : 'novo'"
+      :equipamento="equipamentoEditando"
+      :erro="erroForm"
+      @salvar="salvar"
+      @cancelar="fecharForm"
+    />
 
     <input v-model="busca" type="text" class="busca" placeholder="Buscar equipamento pelo nome..." />
 
@@ -39,6 +87,7 @@ onMounted(carregar)
         v-for="equipamento in equipamentosFiltrados"
         :key="equipamento.id"
         :equipamento="equipamento"
+        @editar="abrirEdicao"
       />
     </div>
   </main>
@@ -49,6 +98,27 @@ onMounted(carregar)
   max-width: 1000px;
   margin: 0 auto;
   padding: 24px 16px;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.topo h1 {
+  margin: 0;
+}
+
+.novo {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #1565c0;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .busca {

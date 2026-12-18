@@ -6,6 +6,8 @@ defineProps({
   }
 })
 
+defineEmits(['editar'])
+
 const tipos = {
   BOMBA: 'Bomba',
   PAINEL: 'Painel',
@@ -37,6 +39,10 @@ function formatarData(data) {
     <p><strong>Tipo:</strong> {{ tipos[equipamento.tipo] }}</p>
     <p><strong>Instalação:</strong> {{ formatarData(equipamento.dataInstalacao) }}</p>
     <span class="status">{{ statusTexto[equipamento.status] }}</span>
+
+    <div class="acoes">
+      <button @click="$emit('editar', equipamento)">Editar</button>
+    </div>
   </div>
 </template>
 
@@ -67,6 +73,21 @@ function formatarData(data) {
   font-weight: bold;
   color: #fff;
   background: #999;
+}
+
+.acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.acoes button {
+  padding: 5px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 .operacional {
