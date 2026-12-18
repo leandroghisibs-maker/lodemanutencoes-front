@@ -1,4 +1,6 @@
 <script setup>
+import { ref } from 'vue'
+
 defineProps({
   equipamento: {
     type: Object,
@@ -6,7 +8,9 @@ defineProps({
   }
 })
 
-defineEmits(['editar'])
+defineEmits(['editar', 'alterar-status', 'excluir'])
+
+const confirmandoExclusao = ref(false)
 
 const tipos = {
   BOMBA: 'Bomba',
@@ -40,8 +44,21 @@ function formatarData(data) {
     <p><strong>Instalação:</strong> {{ formatarData(equipamento.dataInstalacao) }}</p>
     <span class="status">{{ statusTexto[equipamento.status] }}</span>
 
-    <div class="acoes">
+    <select
+      class="troca-status"
+      :value="equipamento.status"
+      @change="$emit('alterar-status', equipamento, $event.target.value)"
+    >
+      <option v-for="(texto, valor) in statusTexto" :key="valor" :value="valor">{{ texto }}</option>
+    </select>
+
+    <div class="acoes" v-if="!confirmandoExclusao">
       <button @click="$emit('editar', equipamento)">Editar</button>
+      <button @click="confirmandoExclusao = true">Excluir</button>
+    </div>
+    <div class="acoes" v-else>
+      <button class="perigo" @click="$emit('excluir', equipamento)">Confirmar exclusão</button>
+      <button @click="confirmandoExclusao = false">Cancelar</button>
     </div>
   </div>
 </template>
@@ -73,6 +90,22 @@ function formatarData(data) {
   font-weight: bold;
   color: #fff;
   background: #999;
+}
+
+.troca-status {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.acoes .perigo {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
 }
 
 .acoes {

@@ -1,6 +1,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { listarEquipamentos, criarEquipamento, atualizarEquipamento } from './services/api'
+import {
+  listarEquipamentos,
+  criarEquipamento,
+  atualizarEquipamento,
+  alterarStatus,
+  excluirEquipamento
+} from './services/api'
 import EquipamentoCard from './components/EquipamentoCard.vue'
 import EquipamentoForm from './components/EquipamentoForm.vue'
 
@@ -57,6 +63,24 @@ async function salvar(dados) {
   }
 }
 
+async function trocarStatus(equipamento, novoStatus) {
+  try {
+    await alterarStatus(equipamento.id, novoStatus)
+    await carregar()
+  } catch (e) {
+    erro.value = e.message
+  }
+}
+
+async function excluir(equipamento) {
+  try {
+    await excluirEquipamento(equipamento.id)
+    await carregar()
+  } catch (e) {
+    erro.value = e.message
+  }
+}
+
 onMounted(carregar)
 </script>
 
@@ -88,6 +112,8 @@ onMounted(carregar)
         :key="equipamento.id"
         :equipamento="equipamento"
         @editar="abrirEdicao"
+        @alterar-status="trocarStatus"
+        @excluir="excluir"
       />
     </div>
   </main>

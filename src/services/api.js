@@ -27,6 +27,18 @@ export function criarEquipamento(dados) {
   }).then(tratarResposta)
 }
 
+export function alterarStatus(id, status) {
+  return fetch(`${API_URL}/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  }).then(tratarResposta)
+}
+
+export function excluirEquipamento(id) {
+  return fetch(`${API_URL}/${id}`, { method: 'DELETE' }).then(tratarResposta)
+}
+
 export function atualizarEquipamento(id, dados) {
   return fetch(`${API_URL}/${id}`, {
     method: 'PUT',
