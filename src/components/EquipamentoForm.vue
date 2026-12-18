@@ -71,17 +71,9 @@ function enviar() {
 </template>
 
 <style scoped>
-.form {
-  background: #fff;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-}
-
 .form h2 {
-  margin: 0 0 12px;
-  font-size: 18px;
+  margin: 0 0 16px;
+  font-size: 20px;
 }
 
 label {

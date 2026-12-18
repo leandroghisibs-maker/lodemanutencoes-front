@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import {
   listarEquipamentos,
   criarEquipamento,
@@ -81,7 +81,18 @@ async function excluir(equipamento) {
   }
 }
 
-onMounted(carregar)
+function fecharComEsc(evento) {
+  if (evento.key === 'Escape' && mostrarForm.value) fecharForm()
+}
+
+onMounted(() => {
+  carregar()
+  window.addEventListener('keydown', fecharComEsc)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', fecharComEsc)
+})
 </script>
 
 <template>
@@ -95,14 +106,17 @@ onMounted(carregar)
       <button class="novo" @click="abrirNovo">+ Novo equipamento</button>
     </div>
 
-    <EquipamentoForm
-      v-if="mostrarForm"
-      :key="equipamentoEditando ? equipamentoEditando.id : 'novo'"
-      :equipamento="equipamentoEditando"
-      :erro="erroForm"
-      @salvar="salvar"
-      @cancelar="fecharForm"
-    />
+    <div v-if="mostrarForm" class="modal-fundo" @click.self="fecharForm">
+      <div class="modal">
+        <EquipamentoForm
+          :key="equipamentoEditando ? equipamentoEditando.id : 'novo'"
+          :equipamento="equipamentoEditando"
+          :erro="erroForm"
+          @salvar="salvar"
+          @cancelar="fecharForm"
+        />
+      </div>
+    </div>
 
     <input v-model="busca" type="text" class="busca" placeholder="Buscar equipamento pelo nome..." />
 
@@ -161,6 +175,28 @@ onMounted(carregar)
   color: #fff;
   font-size: 14px;
   cursor: pointer;
+}
+
+.modal-fundo {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
 .busca {
