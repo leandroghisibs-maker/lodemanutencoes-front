@@ -18,6 +18,12 @@ const statusTexto = {
   CRITICO: 'Crítico'
 }
 
+const statusClasse = {
+  OPERACIONAL: 'operacional',
+  MANUTENCAO_NECESSARIA: 'manutencao',
+  CRITICO: 'critico'
+}
+
 function formatarData(data) {
   if (!data) return '-'
   const [ano, mes, dia] = data.split('-')
@@ -26,11 +32,11 @@ function formatarData(data) {
 </script>
 
 <template>
-  <div class="card">
+  <div class="card" :class="statusClasse[equipamento.status]">
     <h3>{{ equipamento.nome }}</h3>
     <p><strong>Tipo:</strong> {{ tipos[equipamento.tipo] }}</p>
     <p><strong>Instalação:</strong> {{ formatarData(equipamento.dataInstalacao) }}</p>
-    <p><strong>Status:</strong> {{ statusTexto[equipamento.status] }}</p>
+    <span class="status">{{ statusTexto[equipamento.status] }}</span>
   </div>
 </template>
 
@@ -38,6 +44,7 @@ function formatarData(data) {
 .card {
   background: #fff;
   border-radius: 8px;
+  border-left: 6px solid #999;
   padding: 16px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
@@ -49,5 +56,38 @@ function formatarData(data) {
 .card p {
   margin: 4px 0;
   font-size: 14px;
+}
+
+.status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;
+  background: #999;
+}
+
+.operacional {
+  border-left-color: #2e7d32;
+}
+.operacional .status {
+  background: #2e7d32;
+}
+
+.manutencao {
+  border-left-color: #f9a825;
+}
+.manutencao .status {
+  background: #f9a825;
+  color: #222;
+}
+
+.critico {
+  border-left-color: #c62828;
+}
+.critico .status {
+  background: #c62828;
 }
 </style>

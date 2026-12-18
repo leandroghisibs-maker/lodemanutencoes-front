@@ -1,10 +1,16 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { listarEquipamentos } from './services/api'
 import EquipamentoCard from './components/EquipamentoCard.vue'
 
 const equipamentos = ref([])
+const busca = ref('')
 const erro = ref('')
+
+const equipamentosFiltrados = computed(() => {
+  const termo = busca.value.trim().toLowerCase()
+  return equipamentos.value.filter((e) => e.nome.toLowerCase().includes(termo))
+})
 
 async function carregar() {
   try {
@@ -22,12 +28,15 @@ onMounted(carregar)
   <main class="container">
     <h1>Lode Manutenções</h1>
 
+    <input v-model="busca" type="text" class="busca" placeholder="Buscar equipamento pelo nome..." />
+
     <p v-if="erro" class="erro">{{ erro }}</p>
     <p v-else-if="equipamentos.length === 0">Nenhum equipamento cadastrado.</p>
+    <p v-else-if="equipamentosFiltrados.length === 0">Nenhum equipamento encontrado para "{{ busca }}".</p>
 
     <div class="lista">
       <EquipamentoCard
-        v-for="equipamento in equipamentos"
+        v-for="equipamento in equipamentosFiltrados"
         :key="equipamento.id"
         :equipamento="equipamento"
       />
@@ -40,6 +49,15 @@ onMounted(carregar)
   max-width: 1000px;
   margin: 0 auto;
   padding: 24px 16px;
+}
+
+.busca {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
 }
 
 .lista {
